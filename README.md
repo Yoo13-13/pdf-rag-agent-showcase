@@ -11,10 +11,15 @@ Full video (51 s): [`demo/demo.mp4`](demo/demo.mp4)
 | **Validated JSON extraction** | **Not in the documents → no hallucination** |
 | ![JSON](demo/screenshots/03_structured_json.png) | ![Not found](demo/screenshots/04_no_hallucination.png) |
 
+**Invoice pipeline:** every invoice is extracted, checked and logged. A re-sent copy is flagged as a **duplicate** of the original, an invoice whose total does not equal subtotal + VAT goes to **needs review** with the reason, and clean invoices are **ready**. The log is kept in SQLite and exports to CSV for Google Sheets.
+
+![Invoice pipeline](demo/screenshots/05_invoice_pipeline.png)
+
 ## What it does
 
 - **Ask questions in plain English.** Claude answers **only from the uploaded documents** and cites the **file and page** of every source. When the answer is not in the documents, it says so instead of inventing one.
 - **Extract structured data.** Invoices (supplier, number, invoice and due dates, line items, subtotal, VAT, total) and contracts (parties, signature date, term, amount, termination clauses) come out as **JSON validated by Pydantic**, including business rules such as *line total = quantity × unit price* and *total = subtotal + VAT*. If a rule fails, the model gets the exact error and one chance to fix it; otherwise the API returns a clean error.
+- **Triage invoices automatically.** Duplicate detection (same supplier + number, or same supplier + total + date), a confidence score over 7 checks (key fields present, first-attempt extraction, totals add up), and a persistent log with CSV export.
 - **Runs locally.** The vector store (ChromaDB) and the embeddings (fastembed) run on the machine. The only external call is the Claude API. Two commands to install and run.
 
 ## Architecture
